@@ -1,0 +1,223 @@
+# codemagic.yaml
+# 집에서 아이랑 뭐하고 놀까 (아이랑 뭐하고 놀까) — Capacitor 6 iOS
+# Codemagic(무료 mac_mini_m2 Mac)에서 .ipa 빌드 → 코드 서명 → App Store Connect 업로드
+#
+# 빌드를 시작하기 전에 Codemagic 웹 UI에서 한 번만 해 둘 것:
+#   1) Team settings > Integrations > Developer Portal
+#      - App Store Connect API key name: kidsplay_asc
+#      - Issuer ID / Key ID 입력 + App Store Connect에서 받은 .p8 파일 업로드
+#   2) Team settings > codemagic.yaml settings > Code signing identities
+#      - iOS certificates: Apple Distribution 인증서 (Generate certificate → 다운로드 → 업로드)
+#      - iOS provisioning profiles: com.yong507.kidsplay 용 App Store 프로파일 (Fetch profiles)
+#
+# 이 파일의 integrations.app_store_connect 이름(kidsplay_asc)은 1)에서 정한 이름과 같아야 합니다.
+
+workflows:
+  ios-appstore-upload:
+    name: iOS App Store Upload
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    integrations:
+      # Codemagic UI > Team integrations > Developer Portal 에 등록한 API 키 이름
+      app_store_connect: kidsplay_asc
+
+    environment:
+      # Code signing identities에 등록된 app_store용 인증서/프로파일을 빌드 시 자동으로 불러오고
+      # keychain 등록까지 처리합니다. (별도 keychain initialize 스크립트는 필요 없음)
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.yong507.kidsplay
+      vars:
+        BUNDLE_ID: "com.yong507.kidsplay"
+        TEAM_ID: "5SG2722M37"
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_SCHEME: "App"
+      node: 20
+      # Xcode 27(iOS 27 SDK)은 UIScene 라이프사이클을 강제해서 Capacitor 6 앱이 실행되지 않고,
+      # iOS 13 deployment target도 빌드 오류로 막습니다.
+      # iOS 26.5 SDK를 포함한 Xcode 26.6으로 고정하면 App Store 제출 SDK 요건을 지키면서
+      # Capacitor 6 프로젝트를 그대로 빌드할 수 있습니다.
+      xcode: "26.6"
+      cocoapods: default
+
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Add and sync Capacitor iOS project
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+          npx @capacitor/assets generate --ios || echo "Icon/splash generation failed; continuing with existing assets."
+          npx cap sync ios
+
+      - name: Configure Xcode project (team, bundle ID, build number, Info.plist)
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          PBX="ios/App/App.xcodeproj/project.pbxproj"
+          INFO_PLIST="ios/App/App/Info.plist"
+          PODFILE="ios/App/Podfile"
+          test -f "$PBX"
+          test -f "$INFO_PLIST"
+          # Codemagic 빌트인 변수: PROJECT_BUILD_NUMBER(앱 전체 빌드 횟수), BUILD_NUMBER(워크플로 빌드 횟수)
+          BUILD_NO="${PROJECT_BUILD_NUMBER:-${BUILD_NUMBER:-1}}"
+
+          PBX="$PBX" PODFILE="$PODFILE" BUILD_NUMBER="$BUILD_NO" TEAM_ID="$TEAM_ID" BUNDLE_ID="$BUNDLE_ID" python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          pbx_path = os.environ["PBX"]
+          podfile_path = os.environ["PODFILE"]
+          team = os.environ["TEAM_ID"]
+          bundle_id = os.environ["BUNDLE_ID"]
+          build_number = os.environ["BUILD_NUMBER"]
+          min_ios = "15.0"
+
+          with open(pbx_path, encoding="utf-8") as f:
+              text = f.read()
+
+          app_settings = {
+              "DEVELOPMENT_TEAM": team,
+              "PRODUCT_BUNDLE_IDENTIFIER": bundle_id,
+              "CURRENT_PROJECT_VERSION": build_number,
+              "IPHONEOS_DEPLOYMENT_TARGET": min_ios,
+          }
+
+          out = []
+          cursor = 0
+          blocks = 0
+          touched = 0
+
+          for m in re.finditer(r"buildSettings\s*=\s*\{", text):
+              start = m.end()
+              depth = 1
+              i = start
+              while i < len(text) and depth > 0:
+                  if text[i] == "{":
+                      depth += 1
+                  elif text[i] == "}":
+                      depth -= 1
+                  i += 1
+              end = i - 1
+              block = text[start:end]
+              blocks += 1
+
+              is_app_block = (
+                  "PRODUCT_BUNDLE_IDENTIFIER" in block
+                  or "CODE_SIGN_STYLE" in block
+                  or "DEVELOPMENT_TEAM" in block
+                  or "MARKETING_VERSION" in block
+              )
+              if is_app_block:
+                  touched += 1
+                  keys = app_settings
+              else:
+                  # 프로젝트 레벨 설정에도 최소 iOS 버전만 맞춰 둔다
+                  keys = {"IPHONEOS_DEPLOYMENT_TARGET": min_ios}
+
+              for key, value in keys.items():
+                  pattern = re.compile(r"([ \t]*" + re.escape(key) + r"\s*=\s*)[^;]*;")
+                  if pattern.search(block):
+                      block = pattern.sub(lambda mm: mm.group(1) + value + ";", block)
+                  elif is_app_block:
+                      base = block.rstrip()
+                      lines = base.split("\n")
+                      indent = "\t\t\t\t"
+                      for line in reversed(lines):
+                          if line.strip():
+                              lead = re.match(r"[ \t]*", line).group(0)
+                              if line.lstrip().startswith("};") or line.strip() == "}":
+                                  continue
+                              indent = lead
+                              break
+                      block = base + "\n" + indent + key + " = " + value + ";\n\t\t\t"
+
+              out.append(text[cursor:start])
+              out.append(block)
+              cursor = end
+
+          out.append(text[cursor:])
+          new_text = "".join(out)
+
+          if touched == 0:
+              sys.exit("Could not find app build settings in " + pbx_path)
+
+          with open(pbx_path, "w", encoding="utf-8") as f:
+              f.write(new_text)
+          print(f"Updated {touched} app build configuration block(s) out of {blocks} in {pbx_path}")
+
+          if os.path.exists(podfile_path):
+              with open(podfile_path, encoding="utf-8") as f:
+                  pod = f.read()
+              new_pod, count = re.subn(
+                  r"platform\s+:ios\s*,\s*['\"][0-9.]+['\"]",
+                  "platform :ios, '" + min_ios + "'",
+                  pod,
+              )
+              if count:
+                  with open(podfile_path, "w", encoding="utf-8") as f:
+                      f.write(new_pod)
+                  print(f"Updated Podfile platform to iOS {min_ios}")
+          PY
+
+          # App Store Connect 업로드 때 암호화 여부 질문을 건너뛰기 위해 설정
+          if /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$INFO_PLIST" >/dev/null 2>&1; then
+            /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$INFO_PLIST"
+          else
+            /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$INFO_PLIST"
+          fi
+          echo "Info.plist checks:"
+          /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$INFO_PLIST"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$INFO_PLIST" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$INFO_PLIST" || true
+          grep -n "DEVELOPMENT_TEAM\|PRODUCT_BUNDLE_IDENTIFIER\|CURRENT_PROJECT_VERSION\|IPHONEOS_DEPLOYMENT_TARGET" "$PBX"
+
+          # Podfile 플랫폼(iOS 15.0)을 Pods 프로젝트에도 반영
+          if [ -f "$PODFILE" ]; then
+            (cd ios/App && pod install)
+          fi
+
+      - name: Set up code signing settings on Xcode project
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          xcode-project use-profiles --project "$CM_BUILD_DIR/ios/App/App.xcodeproj"
+
+      - name: Build ipa for distribution
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          xcode-project build-ipa \
+            --workspace "$CM_BUILD_DIR/ios/App/App.xcworkspace" \
+            --scheme "$XCODE_SCHEME"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        # 서명된 .ipa를 App Store Connect / TestFlight 로 업로드만 합니다.
+        # submit_to_testflight: false → 베타 앱 심사에는 자동 제출하지 않음
+        # (업로드된 빌드는 TestFlight "처리 중" → "테스트 가능" 상태가 되어 App Store 심사에 첨부 가능)
+        submit_to_testflight: false
+        submit_to_app_store: false
