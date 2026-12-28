@@ -217,6 +217,11 @@
   }
   .search-input::placeholder { color: #A5978A; }
   .search-input:focus { border-color: var(--accent); }
+  /* Hide the native WebKit/Chrome search cancel button so only the app's own × shows */
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration,
+  .search-input::-webkit-search-results-button,
+  .search-input::-webkit-search-results-decoration { -webkit-appearance: none; appearance: none; display: none; }
 
   .search-icon {
     position: absolute;
