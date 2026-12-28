@@ -1,0 +1,21 @@
+{
+  "name": "집에서 아이랑 뭐하고 놀까",
+  "short_name": "아이랑 뭐하고 놀까",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F6EFE4",
+  "theme_color": "#F6EFE4",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

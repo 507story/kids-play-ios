@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F6EFE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="아이랑 뭐하고 놀까">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>집에서 아이랑 뭐하고 놀까</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /*
+   * Design concept (own-look):
+   * Three things this page could be:
+   * 1. A sunlit birch playmat & wooden toy-block box (warm oatmeal ground, rounded colored block tabs, tactile cards)
+   * 2. A fridge magnet board with magnetic strips and plastic clips
+   * 3. A folded paper origami pocket booklet
+   * Chosen: Sunlit birch playmat & wooden toy-block box — fits parents grabbing a quick, joyful activity at home with their child.
+   * Ground: warm oatmeal playmat (#F6EFE4 light, #1C1915 dark), soft cream cards (#FFFDF8 / #27231E), color-coded age blocks.
+   */
+
+  :root {
+    --bg: #F6EFE4;
+    --surface: #FFFDF8;
+    --surface-muted: #EFE6D8;
+    --ink: #2C241B;
+    --ink-soft: #6D6052;
+    --line: rgba(44, 36, 27, 0.10);
+    --shadow: 0 2px 10px rgba(72, 52, 28, 0.06);
+    --shadow-lg: 0 8px 26px rgba(72, 52, 28, 0.14);
+
+    --c-0: #DE6B48; /* 0~1세 코랄 */
+    --c-2: #D4931E; /* 2~3세 머스터드 */
+    --c-4: #318C6D; /* 4~5세 세이지 */
+    --c-6: #3B77B8; /* 6~7세 스카이 */
+    --c-8: #725BB3; /* 8세+ 라벤더 */
+    --accent: #DE6B48;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1C1915;
+      --surface: #27231E;
+      --surface-muted: #332D26;
+      --ink: #F5EFE6;
+      --ink-soft: #B5A898;
+      --line: rgba(245, 239, 230, 0.12);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.5;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 18px 16px 0;
+  }
+
+  /* Header */
+  .top-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-img {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    object-fit: contain;
+  }
+
+  .title-box h1 {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: -0.01em;
+    line-height: 1.18;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .stats-pill {
+    flex: 0 0 auto;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+
+  .stats-pill span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Age Block Strip */
+  .scroll-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    margin: 0 -2px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+
+  .age-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .age-btn:active {
+    transform: translateY(2px) scale(0.98);
+  }
+  .age-btn.active {
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+  }
+
+  .age-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Action Bar: Random + Filter Chips */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .rand-btn {
+    min-height: 48px;
+    border: none;
+    border-radius: 15px;
+    background: var(--accent);
+    color: #fff;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .rand-btn:active {
+    transform: translateY(2px) scale(0.99);
+    filter: brightness(0.96);
+  }
+
+  .fav-toggle {
+    min-height: 48px;
+    min-width: 84px;
+    padding: 0 14px;
+    border-radius: 15px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "Pretendard", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .fav-toggle:active { transform: scale(0.97); }
+  .fav-toggle.active {
+    background: #FFF3CF;
+    border-color: #D4931E;
+    color: #8E5E00;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 13px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0 38px 0 14px;
+    font-family: "Pretendard", sans-serif;
+    font-size: 14px;
+    outline: none;
+    box-shadow: var(--shadow);
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+  .search-clear.show { display: inline-flex; align-items: center; justify-content: center; }
+
+  .filter-chip {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-muted);
+    color: var(--ink-soft);
+    font-family: "Pretendard", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+  .filter-chip:active { transform: scale(0.96); }
+  .filter-chip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Grid of Activity Cards */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 680px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.15s ease, opacity 0.15s ease;
+    position: relative;
+  }
+  .card:active {
+    transform: scale(0.985);
+  }
+  .card.done {
+    opacity: 0.72;
+  }
+  .card.picked {
+    animation: pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent), var(--shadow-lg);
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.96); }
+    45% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-title-wrap {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .card-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 19px;
+    font-weight: 400;
+    margin: 0 0 4px;
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card.done .card-title {
+    text-decoration: line-through;
+    color: var(--ink-soft);
+  }
+
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .tag {
+    background: var(--surface-muted);
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .card-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-size: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+  .icon-btn.fav-on {
+    background: #FFF3CF;
+    border-color: #D4931E;
+    color: #C77C00;
+  }
+  .icon-btn.done-on {
+    background: #DDF3E8;
+    border-color: #318C6D;
+    color: #1F6B51;
+  }
+
+  .card-desc {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.48;
+  }
+
+  .card-detail {
+    border-top: 1.5px dashed var(--line);
+    padding-top: 10px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .card.open .card-detail {
+    display: flex;
+  }
+
+  .detail-block strong {
+    display: block;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .steps {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .tip-box {
+    background: var(--surface-muted);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1.5px dashed var(--line);
+    border-radius: 18px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  /* Bottom Bar / Footer Actions */
+  .bottom-actions {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .add-btn {
+    width: 100%;
+    max-width: 420px;
+    min-height: 48px;
+    border-radius: 14px;
+    border: 2px dashed var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .add-btn:active { transform: scale(0.98); background: var(--surface-muted); }
+
+  .prompt-link {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 8px 12px;
+    display: inline-block;
+  }
+
+  /* Modal (in-page add form) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 16, 12, 0.52);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.show {
+    display: flex;
+  }
+  @media (min-width: 680px) {
+    .modal-backdrop { align-items: center; }
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .modal h2 {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--ink-soft);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 11px 12px;
+    font-family: "Pretendard", sans-serif;
+    font-size: 15px;
+    outline: none;
+  }
+  .field textarea { min-height: 76px; resize: vertical; }
+
+  .modal-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .btn-cancel, .btn-save {
+    min-height: 46px;
+    border-radius: 13px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-cancel {
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+  .btn-save {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .del-link {
+    background: none;
+    border: none;
+    color: #B4483A;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 0;
+    cursor: pointer;
+    align-self: flex-start;
+  }
+
+  /* Random Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .share-btn {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface-muted);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .share-btn:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-head">
+    <div class="brand">
+      <span style="font-size:32px;line-height:1">🧸</span>
+      <div class="title-box">
+        <h1>집에서 아이랑 뭐하고 놀까</h1>
+        <p class="subtitle">나이별로 고르고, 해본 놀이는 톡 눌러 체크해요</p>
+      </div>
+    </div>
+    <div class="stats-pill" id="statsPill">완료 <span>0</span>개</div>
+  </header>
+
+  <nav class="scroll-row" id="ageBar" aria-label="나이 선택"></nav>
+
+  <section class="controls">
+    <div class="action-row">
+      <button class="rand-btn" id="randBtn" type="button">
+        <span>🎲</span>
+        <span>지금 바로 하나 뽑기</span>
+      </button>
+      <button class="fav-toggle" id="favToggle" type="button" aria-pressed="false">
+        <span>★</span>
+        <span>찜</span>
+      </button>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="search" placeholder="준비물·놀이 이름 검색 (예: 종이컵, 풍선, 얼음, 퀴즈)" autocomplete="off">
+      <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기">×</button>
+    </div>
+    <div class="scroll-row" id="filterBar" aria-label="조건 필터"></div>
+  </section>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="bottom-actions">
+    <button class="add-btn" id="openAddBtn" type="button">+ 우리 아이가 좋아한 놀이 직접 추가하기</button>
+    <p style="margin:0;font-size:12.5px;color:var(--ink-soft);">체크·찜·직접 추가한 놀이는 이 기기의 브라우저에 자동 저장돼요.</p>
+  </div>
+</div>
+
+<!-- Add Custom Play Modal -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <form class="modal" id="addForm">
+    <h2 id="modalTitle">나만의 놀이 추가</h2>
+    <div class="field">
+      <label for="fTitle">놀이 이름</label>
+      <input id="fTitle" type="text" placeholder="예: 이불 썰매 타기" required maxlength="40">
+    </div>
+    <div class="modal-row">
+      <div class="field">
+        <label for="fAge">나이대</label>
+        <select id="fAge">
+          <option value="0-1">0~1세</option>
+          <option value="2-3" selected>2~3세</option>
+          <option value="4-5">4~5세</option>
+          <option value="6-7">6~7세</option>
+          <option value="8+">8세+</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fTime">소요 시간</label>
+        <input id="fTime" type="text" placeholder="예: 15분" value="15분" maxlength="16">
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="field">
+        <label for="fCat">성격</label>
+        <select id="fCat">
+          <option value="quiet">조용한 놀이</option>
+          <option value="active">몸으로 놀기</option>
+          <option value="craft">만들기·미술</option>
+          <option value="sensory">감각·과학</option>
+          <option value="brain">두뇌·말놀이</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fPrep">준비물</label>
+        <input id="fPrep" type="text" placeholder="예: 없음 / 얇은 이불" value="없음" maxlength="30">
+      </div>
+    </div>
+    <div class="field">
+      <label for="fDesc">간단 설명</label>
+      <textarea id="fDesc" placeholder="어떻게 노는지 짧게 적어 두세요"></textarea>
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" id="cancelAddBtn">취소</button>
+      <button type="submit" class="btn-save">저장하기</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  var AGES = [
+    { id: "0-1", label: "0~1세", color: "#DE6B48" },
+    { id: "2-3", label: "2~3세", color: "#D4931E" },
+    { id: "4-5", label: "4~5세", color: "#318C6D" },
+    { id: "6-7", label: "6~7세", color: "#3B77B8" },
+    { id: "8+",  label: "8세+",  color: "#725BB3" }
+  ];
+
+  var FILTERS = [
+    { id: "all", label: "전체" },
+    { id: "noprep", label: "준비물 없음" },
+    { id: "quiet", label: "조용한 놀이" },
+    { id: "active", label: "몸으로 놀기" },
+    { id: "craft", label: "만들기·미술" },
+    { id: "sensory", label: "감각·과학" },
+    { id: "brain", label: "두뇌·말놀이" }
+  ];
+
+  var CAT_LABEL = {
+    quiet: "조용함",
+    active: "에너지",
+    craft: "만들기",
+    sensory: "감각·과학",
+    brain: "두뇌·말놀이"
+  };
+
+  var BUILTIN = [
+    // 0-1세
+    {
+      id: "b01", age: "0-1", title: "까꿍 손수건 마술", time: "10분", prep: "손수건", noPrep: false, cat: "quiet",
+      desc: "대상 영속성을 키우면서 까르르 웃음이 터지는 클래식 놀이예요.",
+      steps: ["엄마·아빠 얼굴이나 작은 인형을 손수건으로 살짝 가려요.", "'어디 갔지?' 하면서 천천히 들춰 '까꿍!' 외쳐 주세요.", "조금 익숙해지면 아이 손에 쥐여 주고 직접 잡아당기게 해 보세요."],
+      tip: "숨쉬기 편한 얇은 거즈 손수건을 쓰고, 잠깐씩만 가려 주세요."
+    },
+    {
+      id: "b02", age: "0-1", title: "지퍼백 물감 톡톡", time: "15분", prep: "지퍼백·물감", noPrep: false, cat: "craft",
+      desc: "손에 묻히지 않고도 색이 섞이는 걸 만지며 즐기는 오감 놀이예요.",
+      steps: ["지퍼백 안에 수성 물감 2가지와 물을 한 숟가락만 넣어요.", "공기를 빼고 단단히 닫은 뒤 바닥이나 창문에 테이프로 고정해요.", "아이 손바닥으로 꾹꾹 누르며 색이 번지는 걸 함께 구경해요."],
+      tip: "입구 부분을 청테이프로 한 번 더 봉해 주면 훨씬 안심돼요."
+    },
+    {
+      id: "b03", age: "0-1", title: "페트병 소리 마라카스", time: "15분", prep: "빈 페트병·쌀", noPrep: false, cat: "quiet",
+      desc: "흔들 때마다 바스락거리는 소리에 청각이 반짝 뜨이는 놀이예요.",
+      steps: ["작은 빈 물병에 쌀이나 마른 콩을 1/5 정도만 넣어요.", "뚜껑을 꽉 닫고 테이프로 감아 절대 열리지 않게 막아요.", "노래에 맞춰 같이 흔들며 박자를 맞춰 보세요."],
+      tip: "리본이나 구슬 대신 큰 폼폼을 넣으면 시각 자극으로도 좋아요."
+    },
+    {
+      id: "b04", age: "0-1", title: "거울 속 친구 인사하기", time: "10분", prep: "없음", noPrep: true, cat: "quiet",
+      desc: "거울 속 자기 모습을 보며 표정과 몸짓을 익혀요.",
+      steps: ["아이를 안고 안전한 전신거울 앞에 마주 앉아요.", "손을 흔들거나 윙크하며 '여기 웃는 아기 누구지?' 물어봐요.", "아기 발, 코, 배를 살짝 짚으며 이름을 들려주세요."],
+      tip: "유리 거울 대신 아기 안전거울이면 터미타임 때도 편해요."
+    },
+    {
+      id: "b05", age: "0-1", title: "쿠션 언덕 기어오르기", time: "15분", prep: "쿠션·베개", noPrep: false, cat: "active",
+      desc: "대근육과 균형 감각을 키우는 부드러운 실내 코스예요.",
+      steps: ["놀이 매트 위에 낮고 넓은 쿠션 2~3개를 나란히 놓아요.", "반대편에서 좋아하는 장난감을 들고 '이리 와~' 불러 주세요.", "넘어갈 때마다 크게 박수 치며 칭찬해 주세요."],
+      tip: "바닥이 미끄럽지 않게 매트 위에서만 진행하고 옆에서 지켜봐 주세요."
+    },
+    {
+      id: "b06", age: "0-1", title: "노래하며 몸 쭈물쭈물", time: "10분", prep: "없음", noPrep: true, cat: "quiet",
+      desc: "스킨십으로 안정감을 주고 신체 부위 이름을 자연스럽게 들려줘요.",
+      steps: ["'작은 별' 같은 느린 동요를 부르며 팔, 다리를 부드럽게 주물러요.", "손가락 하나씩 만지며 '엄지, 검지~' 장난쳐 보세요.", "자기 전 루틴으로 하면 잠투정 줄이는 데도 좋아요."],
+      tip: "로션을 살짝 바르면서 하면 마사지 놀이로도 최고예요."
+    },
+
+    // 2-3세
+    {
+      id: "b07", age: "2-3", title: "이불 썰매 태우기", time: "15분", prep: "얇은 이불", noPrep: false, cat: "active",
+      desc: "거실이 그대로 눈썰매장이 되는 아이들 최애 몸놀이예요.",
+      steps: ["바닥에 얇은 이불이나 큰 수건을 펼쳐 아이를 가운데 앉혀요.", "모서리를 잡고 천천히 '출발합니다~!' 외치며 끌고 가요.", "소파 앞 '기차역'에서 정차해 간식이나 인형 손님을 태워 보세요."],
+      tip: "허리가 아프다면 수건을 길게 묶어 서서 천천히 끌어 주세요."
+    },
+    {
+      id: "b08", age: "2-3", title: "마스킹테이프 길 만들기", time: "25분", prep: "마스킹테이프", noPrep: false, cat: "craft",
+      desc: "장난감 자동차가 달리는 거실 도로가 5분 만에 완성돼요.",
+      steps: ["거실 바닥이나 매트에 테이프로 직선, 곡선, 주차장을 붙여요.", "자동차로 출발·정차·주차를 하며 신호등 놀이를 해 봐요.", "끝날 때는 아이랑 같이 쭉쭉 떼어내는 것도 엄청 재밌어요."],
+      tip: "끈적임이 남지 않는 종이 마스킹테이프를 추천해요."
+    },
+    {
+      id: "b09", age: "2-3", title: "집안 색깔 보물찾기", time: "15분", prep: "없음", noPrep: true, cat: "active",
+      desc: "집 안에 있는 같은 색 물건을 모아 오는 관찰력 놀이예요.",
+      steps: ["'지금부터 노란색 찾기 출발!' 하고 색깔 하나를 정해요.", "1분 안에 집 안에서 그 색 장난감이나 쿠션을 가져오게 해요.", "다 모으면 몇 개 찾았는지 같이 세어 보세요."],
+      tip: "다 찾은 물건은 제자리에 갖다 놓기까지 미션으로 묶으면 정리도 끝!"
+    },
+    {
+      id: "b10", age: "2-3", title: "거울 보고 동물 흉내", time: "10분", prep: "없음", noPrep: true, cat: "quiet",
+      desc: "층간소음 걱정 없이 웃음 터지는 표현력 놀이예요.",
+      steps: ["'사자는 어떻게 울까?', '개구리는 어떤 표정일까?' 물어봐요.", "아이가 한 표정을 똑같이 따라 하며 반응해 주세요.", "차례를 바꿔 아이가 맞추는 역할도 해 보세요."],
+      tip: "사진 찍어 주며 '동물 도감'처럼 보여주면 몇 번이고 다시 해요."
+    },
+    {
+      id: "b11", age: "2-3", title: "양말 농구 골인", time: "15분", prep: "양말·바구니", noPrep: false, cat: "active",
+      desc: "동그랗게 말은 양말을 빨래 바구니에 던져 넣어요.",
+      steps: ["말아 둔 깨끗한 양말 5~6켤레를 준비해요.", "빨래 바구니를 가까운 곳에 두고 차례로 던져 넣어요.", "성공하면 한 걸음씩 뒤로 물러나며 난이도를 올려요."],
+      tip: "양말 색깔별로 점수를 다르게 매겨도 신나 해요."
+    },
+    {
+      id: "b12", age: "2-3", title: "휴지심 망원경 탐험", time: "20분", prep: "휴지심·스티커", noPrep: false, cat: "craft",
+      desc: "만드는 재미 10분, 집 안 탐험하는 재미 10분!",
+      steps: ["휴지심 2개에 스티커나 크레파스로 꾸며요.", "테이프로 나란히 붙여 쌍안경을 만들어요.", "창밖이나 거실 구석구석을 보며 '뭐가 보여?' 이야기해요."],
+      tip: "끈을 달아 목에 걸면 작은 탐험가가 따로 없어요."
+    },
+
+    // 4-5세
+    {
+      id: "b13", age: "4-5", title: "그림자 맞추기 극장", time: "20분", prep: "손전등(폰)", noPrep: false, cat: "quiet",
+      desc: "불을 살짝 끄면 평범한 거실 벽이 비밀 영화관으로 변해요.",
+      steps: ["휴대폰 플래시를 벽 쪽으로 비추고 손이나 장난감으로 그림자를 만들어요.", "'이건 무슨 동물일까?' 맞추기 퀴즈를 내 보세요.", "아이가 직접 동화 속 한 장면을 들려주게 해도 좋아요."],
+      tip: "손전등 빛을 눈 쪽으로 직접 비추지 않도록만 약속해 주세요."
+    },
+    {
+      id: "b14", age: "4-5", title: "레이저 미로 탈출", time: "25분", prep: "테이프·실", noPrep: false, cat: "active",
+      desc: "복도나 의자 사이에 스파이처럼 통과하는 장애물 코스예요.",
+      steps: ["복도 양쪽 벽이나 의자 다리에 마스킹테이프·털실을 지그재그로 붙여요.", "몸에 닿지 않게 숙이고 넘으며 반대편까지 통과하게 해요.", "끝에 작은 간식이나 보물 스티커를 놓아 두면 몰입도 최고!"],
+      tip: "바닥에 떨어뜨려도 괜찮게 꼭 낮은 높이로 안전하게 붙여요."
+    },
+    {
+      id: "b15", age: "4-5", title: "종이비행기 멀리 날리기", time: "20분", prep: "A4 용지", noPrep: false, cat: "craft",
+      desc: "접고, 꾸미고, 날리고! 기록까지 재면 시간 순삭이에요.",
+      steps: ["각자 종이비행기를 접고 자기만의 무늬와 이름을 그려요.", "출발선 테이프를 붙이고 누가 더 멀리 가는지 겨뤄요.", "날개를 살짝 접어 보며 어떻게 해야 잘 나는지 실험해요."],
+      tip: "거실 테이블을 '착륙장'으로 정하면 정교하게 던지는 놀이도 돼요."
+    },
+    {
+      id: "b16", age: "4-5", title: "역할극 우리 집 식당", time: "30분", prep: "종이·연필", noPrep: false, cat: "quiet",
+      desc: "아이에게 주문받고 계산까지 해보는 알찬 사회성 놀이예요.",
+      steps: ["종이에 메뉴판(김밥, 주스, 아이스크림 등)과 가격을 같이 그려요.", "아이는 셰프 겸 점원, 부모님은 손님이 되어 주문해요.", "장난감이나 진짜 과일로 서빙하고 가짜 지폐로 계산해요."],
+      tip: "간식 시간과 이어서 하면 아이가 진짜 식당 연 듯 뿌듯해해요."
+    },
+    {
+      id: "b17", age: "4-5", title: "얼음 속 장난감 구조대", time: "25분", prep: "얼음·따뜻한 물", noPrep: false, cat: "quiet",
+      desc: "과학 원리도 자연스럽게 느끼는 집중력 끝판왕 놀이예요.",
+      steps: ["전날 밤 작은 플라스틱 장난감을 물에 넣어 얼려 둬요.", "쟁반에 올려 두고 스포이트나 숟가락으로 따뜻한 물을 부어요.", "소금을 살짝 뿌리며 녹는 속도 차이도 관찰해 보세요."],
+      tip: "쟁반 아래에 큰 수건을 깔아 두면 뒤정리가 1분 만에 끝나요."
+    },
+    {
+      id: "b18", age: "4-5", title: "무궁화 꽃이 피었습니다(실내)", time: "15분", prep: "없음", noPrep: true, cat: "active",
+      desc: "뛰는 대신 '살금살금'과 '포즈 고정'으로 바꿔 조용하게 놀아요.",
+      steps: ["벽을 보고 외치는 동안 조용히 걸어와요.", "돌아봤을 때 웃긴 포즈로 딱 멈추기! 웃으면 출발선으로 돌아가요.", "차례를 바꿔 아이가 술래가 되어도 정말 좋아해요."],
+      tip: "발소리를 줄이기 위해 '거북이 버전' 규칙을 넣으면 층간소음 걱정도 줄어요."
+    },
+
+    // 6-7세
+    {
+      id: "b19", age: "6-7", title: "보드게임 직접 만들기", time: "40분", prep: "스케치북·주사위", noPrep: false, cat: "craft",
+      desc: "세상에 하나뿐인 우리 집 부루마블을 만들어 바로 플레이해요.",
+      steps: ["큰 종이에 출발→도착까지 20~25칸짜리 길을 그려요.", "중간중간 '두 칸 앞으로', '노래 한 소절', '물 한 모금' 미션을 채워요.", "병뚜껑을 말 삼아 주사위 굴려 완주해 보세요."],
+      tip: "완성한 판은 접어 보관하면 주말마다 꺼내 또 놀 수 있어요."
+    },
+    {
+      id: "b20", age: "6-7", title: "스무고개 집안 물건 퀴즈", time: "15분", prep: "없음", noPrep: true, cat: "quiet",
+      desc: "논리적으로 질문하고 추리하는 힘이 쑥쑥 자라는 말놀이예요.",
+      steps: ["한 사람이 집 안에 있는 물건 하나를 속으로 정해요.", "상대방은 '네/아니오'로 답할 수 있는 질문만 던져요.", "최대 20번 안에 정답을 맞추면 승리!"],
+      tip: "처음엔 '부엌에 있나요?', '딱딱한가요?' 같은 힌트 카드를 주면 쉬워요."
+    },
+    {
+      id: "b21", age: "6-7", title: "종이컵 볼링 대회", time: "20분", prep: "종이컵·양말공", noPrep: false, cat: "active",
+      desc: "종이컵 10개로 세우는 가족 토너먼트 볼링장!",
+      steps: ["종이컵 10개를 삼각형 모양으로 쌓아 핀을 세워요.", "출발선에서 둥글게 말은 양말이나 말랑한 공을 굴려 쓰러뜨려요.", "쓰러진 개수만큼 점수판에 적어 3라운드 합계를 겨뤄요."],
+      tip: "컵 위에 1점~5점 스티커를 붙이면 덧셈 놀이까지 자연스럽게 돼요."
+    },
+    {
+      id: "b22", age: "6-7", title: "끝말잇기 릴레이(주제 제한)", time: "15분", prep: "없음", noPrep: true, cat: "quiet",
+      desc: "음식·동물·집안 물건처럼 주제를 걸어 더 쫄깃하게 해요.",
+      steps: ["주제 하나(예: 맛있는 음식)를 정하고 돌아가며 이어 말해요.", "10초 안에 못 대거나 이미 나온 말을 쓰면 가벼운 간지럼 벌칙!", "어려운 단어(두음법칙 등)는 살짝 봐주며 재미를 지켜요."],
+      tip: "차 안이나 식사 대기 시간에도 그대로 써먹기 좋은 치트키예요."
+    },
+    {
+      id: "b23", age: "6-7", title: "신체 릴레이 텔레파시", time: "15분", prep: "없음", noPrep: true, cat: "quiet",
+      desc: "말 없이 몸짓만으로 단어를 맞히는 가족 예능 게임이에요.",
+      steps: ["'양치질', '펭귄', '수영' 같은 단어를 정하고 몸으로만 표현해요.", "소리 내면 반칙! 30초 안에 맞추면 성공이에요.", "3문제 연속 성공 시 간식 쿠폰 같은 소소한 보상을 걸어 봐요."],
+      tip: "부모님이 더 망가져서 표현할수록 아이 웃음소리가 커져요."
+    },
+    {
+      id: "b24", age: "6-7", title: "재활용 로봇·집 만들기", time: "40분", prep: "택배상자·테이프", noPrep: false, cat: "craft",
+      desc: "버릴 택배 박스가 멋진 비밀기지나 우주선으로 재탄생해요.",
+      steps: ["빈 상자, 휴지심, 병뚜껑을 모아 어떤 걸 만들지 스케치해요.", "가위질은 부모님이 돕고, 붙이기와 색칠은 아이가 맡아요.", "완성된 작품 이름을 짓고 기념사진을 남겨 주세요."],
+      tip: "다음 날 '로봇 전시회'처럼 꾸며 두면 성취감이 오래 가요."
+    },
+
+    // 8세+
+    {
+      id: "b25", age: "8+", title: "집안 방탈출 보물 미션", time: "35분", prep: "포스트잇·펜", noPrep: false, cat: "active",
+      desc: "쪽지 힌트 5개를 풀고 마지막 간식을 찾는 미니 방탈출이에요.",
+      steps: ["냉장고, 책상 밑, 신발장 등 5곳에 다음 장소를 알려주는 수수께끼를 숨겨요.", "첫 번째 힌트를 건네며 '제한시간 15분!' 선언해요.", "다음엔 아이가 직접 문제를 만들어 부모님께 내보라고 해 보세요."],
+      tip: "암호(거꾸로 쓴 글씨, 숫자 치환 등)를 하나 넣으면 눈이 번쩍 뜨여요."
+    },
+    {
+      id: "b26", age: "8+", title: "나만의 4컷 만화 그리기", time: "30분", prep: "A4 용지·펜", noPrep: false, cat: "craft",
+      desc: "오늘 있었던 일이나 웃긴 상상을 4칸에 담아 작가 놀이해요.",
+      steps: ["종이를 4칸으로 접고 기승전결 주제를 하나 정해요.", "대사와 말풍선을 채워 넣으며 캐릭터 표정을 살려요.", "완성된 만화를 서로 발표하고 제일 웃긴 컷을 뽑아 보세요."],
+      tip: "주마다 모아 두면 나중에 우리 집 작은 만화책이 돼요."
+    },
+    {
+      id: "b27", age: "8+", title: "1분 밸런스 게임 토론", time: "15분", prep: "없음", noPrep: true, cat: "quiet",
+      desc: "아이의 요즘 생각과 취향을 알게 되는 대화형 놀이예요.",
+      steps: ["'평생 여름 vs 평생 겨울', '하늘 날기 vs 투명인간' 같은 질문을 내요.", "선택한 이유를 1분 안에 설득력 있게 말해 보세요.", "서로의 반론까지 듣고 누가 더 그럴듯했는지 웃으며 마무리해요."],
+      tip: "답을 평가하지 않고 '오, 그 생각 신기하다!' 들어주는 게 포인트예요."
+    },
+    {
+      id: "b28", age: "8+", title: "종이컵 탑 쌓기 타임어택", time: "15분", prep: "종이컵 15개", noPrep: false, cat: "active",
+      desc: "집중력과 손재주가 폭발하는 스피드 스태킹 미니 버전이에요.",
+      steps: ["종이컵 15개로 피라미드 탑을 쌓았다가 다시 한 줄로 모으는 시간을 재요.", "휴대폰 스톱워치로 각자 최고 기록을 갱신해 봐요.", "한 손으로만 쌓기, 눈 감고 일부만 쌓기 등 변형 룰도 추가해요."],
+      tip: "컵을 무너뜨려도 바닥 소리가 거의 없어서 저녁에도 좋아요."
+    },
+    {
+      id: "b29", age: "8+", title: "요리사 도전: 나만의 간식", time: "30분", prep: "식빵·토핑", noPrep: false, cat: "craft",
+      desc: "토스트나 주먹밥을 자기만의 레시피로 만들어 맛보는 시간이에요.",
+      steps: ["냉장고 속 안전한 재료(식빵, 치즈, 과일, 잼 등)를 펼쳐 둬요.", "아이가 직접 메뉴 이름과 조합을 정해 플레이팅해요.", "시식 후 별점 5점 만점으로 한 줄 리뷰를 남겨 주세요."],
+      tip: "불이나 칼 없이 할 수 있는 조합으로 시작하면 안심되고 재밌어요."
+    },
+    {
+      id: "b30", age: "8+", title: "우리 집 퀴즈 쇼", time: "20분", prep: "없음", noPrep: true, cat: "brain",
+      desc: "가족 모두가 MC와 참가자가 되는 알찬 저녁 퀴즈 시간이에요.",
+      steps: ["상식·가족 TMI·관심사(게임/동물/우주) 3분야로 문제를 번갈아 내요.", "먼저 손들고 '딩동!' 외치는 사람에게 답변 기회가 가요.", "아이 관심사 문제를 꼭 넣어 주면 자신감이 쑥 올라가요."],
+      tip: "우승자에게 '오늘 저녁 설거지 면제권'이나 '내일 메뉴 선택권'을 걸어 보세요."
+    },
+
+    // --- 추가 놀이 30개 (총 60개) ---
+    // 0-1세 추가 6개
+    {
+      id: "b31", age: "0-1", title: "비닐봉지 바스락 발놀림", time: "10분", prep: "깨끗한 위생봉투", noPrep: false, cat: "sensory",
+      desc: "발끝으로 차면 바스락 소리가 나면서 다리 힘과 호기심이 쑥 커져요.",
+      steps: ["아기 발 닿는 곳에 공기를 살짝 넣은 큰 비닐봉지를 놓아요.", "발로 찰 때마다 나는 소리에 크게 웃으며 반응해 주세요.", "손으로도 톡톡 만져 보게 해 촉감 차이를 느껴보게 해요."],
+      tip: "항상 보호자가 바로 옆에서 지켜보고, 입으로 가져가지 않게 챙겨 주세요."
+    },
+    {
+      id: "b32", age: "0-1", title: "두부 촉감 놀이", time: "15분", prep: "두부 반 모", noPrep: false, cat: "sensory",
+      desc: "입에 들어가도 괜찮은 부드럽고 말랑한 아기 첫 오감 놀이예요.",
+      steps: ["따뜻한 물에 살짝 데쳐 식힌 두부를 김장매트나 쟁반에 올려줘요.", "으깨고 주무르며 뭉개지는 느낌을 마음껏 경험하게 해요.", "끝나면 바로 따뜻한 물수건으로 손발을 닦아 주세요."],
+      tip: "바닥에 큰 수건이나 김장매트를 깔아 두면 뒤처리가 30초 만에 끝나요."
+    },
+    {
+      id: "b33", age: "0-1", title: "스카프 흩날리기 비", time: "10분", prep: "얇은 스카프", noPrep: false, cat: "quiet",
+      desc: "천천히 내려오는 색색의 스카프를 눈으로 따라가며 초점과 반응을 길러요.",
+      steps: ["아이를 눕혀 두고 위로 얇은 스카프를 높이 던져 내려보내요.", "'비 온다~ 주르륵!' 소리를 붙이며 얼굴 위를 살짝 스치게 해요.", "손을 뻗어 잡아채면 크게 박수 쳐 주세요."],
+      tip: "시폰 스카프처럼 가볍고 잘 비치는 천이 떨어지는 속도가 가장 좋아요."
+    },
+    {
+      id: "b34", age: "0-1", title: "휴지 뽑기 박스(재사용)", time: "15분", prep: "빈 휴지곽·천", noPrep: false, cat: "sensory",
+      desc: "티슈 뽑느라 아까울 때! 손수건을 넣어 주면 무한 리필 놀이가 돼요.",
+      steps: ["빈 물티슈 통이나 곽티슈 상자에 아기 손수건·얇은 천을 줄줄이 연결해 넣어요.", "끝부분을 살짝 빼 두고 직접 뽑아 보게 해요.", "다 뽑은 뒤엔 엄마·아빠가 다시 쏙쏙 넣는 것도 함께 구경해요."],
+      tip: "서로 다른 질감(거즈, 극세사, 면)을 섞으면 더 오래 집중해요."
+    },
+    {
+      id: "b35", age: "0-1", title: "그림자 손인형 자장가", time: "10분", prep: "폰 손전등", noPrep: false, cat: "quiet",
+      desc: "어스름한 저녁 방 천장에 따뜻한 움직임을 비춰 줘요.",
+      steps: ["방 불을 끄고 천장 쪽으로 손전등을 비춰요.", "손을 오므렸다 폈다 하며 나비, 강아지 그림자를 천천히 움직여요.", "잔잔한 노래를 흥얼거리면 안정감 있게 잠들 준비까지 돼요."],
+      tip: "아기 눈에 직접 빛이 닿지 않도록 각도만 천장 쪽으로 고정하세요."
+    },
+    {
+      id: "b36", age: "0-1", title: "무릎 비행기 이륙!", time: "10분", prep: "없음", noPrep: true, cat: "active",
+      desc: "전정감각을 기분 좋게 자극하는 아기들의 웃음 버튼이에요.",
+      steps: ["아이를 무릎이나 정강이 위에 안전하게 눕히거나 앉혀요.", "양손을 꼭 잡고 '3, 2, 1, 이륙!' 하며 천천히 올렸다 내렸다 해요.", "살짝 흔들리는 구름 구간을 넣으면 까르르 웃음이 터져요."],
+      tip: "수유 직후는 피하고, 목을 잘 가누는 시기부터 강도를 천천히 조절하세요."
+    },
+
+    // 2-3세 추가 6개
+    {
+      id: "b37", age: "2-3", title: "풍선 배구(바닥 닿지 마!)", time: "15분", prep: "풍선 1개", noPrep: false, cat: "active",
+      desc: "층간소음 거의 없이 거실에서 땀나게 뛰어놀 수 있어요.",
+      steps: ["풍선을 크게 불어 '바닥에 닿기 전에 치기!' 규칙을 정해요.", "손, 머리, 발등 어디로든 톡톡 받아치며 몇 번 이어가는지 세어요.", "풍선을 2개로 늘리면 부모님도 같이 숨차게 웃게 돼요."],
+      tip: "가구 모서리만 살짝 조심하고, 터진 풍선 조각은 바로 치워 주세요."
+    },
+    {
+      id: "b38", age: "2-3", title: "밀가루·쌀 보물 발굴", time: "25분", prep: "쌀·쟁반·작은 장난감", noPrep: false, cat: "sensory",
+      desc: "쌀알 속에 숨겨 둔 작은 피규어를 숟가락으로 찾아내는 집중 놀이예요.",
+      steps: ["큰 쟁반에 마른 쌀을 붓고 작은 동물 피규어나 블록을 묻어요.", "아기 숟가락이나 집게로 '어디 숨었지?' 찾아내요.", "찾은 장난감을 컵에 하나씩 옮겨 담으며 숫자도 세어 봐요."],
+      tip: "쌀 대신 뻥튀기를 부수면 먹어도 안전한 놀이가 돼요."
+    },
+    {
+      id: "b39", age: "2-3", title: "스티커 떼기 길찾기", time: "20분", prep: "종이·원형 스티커", noPrep: false, cat: "brain",
+      desc: "소근육과 눈-손 협응을 쭉쭉 끌어올리는 외출·집콕 겸용 놀이예요.",
+      steps: ["스케치북에 구불구불한 선을 그리고 동그라미 몇 개를 표시해요.", "작은 손가락으로 스티커를 떼어 선 위를 따라 쭉 붙여 봐요.", "끝에 웃는 얼굴을 그려 두고 '도착!' 하이파이브 해요."],
+      tip: "스티커 테두리(배경지)를 미리 떼어 주면 혼자서도 훨씬 쉽게 떼요."
+    },
+    {
+      id: "b40", age: "2-3", title: "거품 화산(세면대·욕조)", time: "20분", prep: "베이킹소다·식초·거품", noPrep: false, cat: "sensory",
+      desc: "보글보글 솟아오르는 마법 같은 거품에 눈이 동그래지는 놀이예요.",
+      steps: ["욕조나 세면대에 종이컵을 두고 베이킹소다 2숟가락과 주방세제를 조금 넣어요.", "식초를 살짝 부어 거품이 넘쳐흐르는 걸 함께 구경해요.", "식용색소를 한 방울 넣으면 알록달록 화산이 완성돼요."],
+      tip: "욕조 안에서 하면 목욕 놀이까지 한 번에 이어져서 최고예요."
+    },
+    {
+      id: "b41", age: "2-3", title: "곰인형 병원 놀이", time: "20분", prep: "인형·밴드·물티슈", noPrep: false, cat: "quiet",
+      desc: "병원 무서워하는 아이에게 의사 선생님 역할을 맡겨 보는 놀이예요.",
+      steps: ["아끼는 곰인형이나 토끼인형을 환자로 눕혀요.", "청진기 흉내를 내며 배도 톡톡 두드리고 밴드를 붙여 줘요.", "'주사 한 대, 따끔! 이제 안 아파요~' 하면서 다독여 줘요."],
+      tip: "실제 소아과 가기 전날 해 보면 아이 긴장이 훨씬 풀려요."
+    },
+    {
+      id: "b42", age: "2-3", title: "동물 울음소리 퀴즈", time: "10분", prep: "없음", noPrep: true, cat: "brain",
+      desc: "밥 기다릴 때나 차 안에서도 바로 꺼내 쓰는 말놀이예요.",
+      steps: ["부모님이 '음메~', '야옹~', '어흥!' 울음소리만 내요.", "아이가 어떤 동물인지 맞추고 똑같이 따라 울어 봐요.", "조금 익숙해지면 '이 동물은 어디 살까?' 질문까지 붙여요."],
+      tip: "일부러 엉뚱한 소리를 내며 장난치면 아이가 고쳐 주며 엄청 신나 해요."
+    },
+
+    // 4-5세 추가 6개
+    {
+      id: "b43", age: "4-5", title: "종이컵 전화기 비밀 대화", time: "25분", prep: "종이컵 2개·실", noPrep: false, cat: "sensory",
+      desc: "소리가 실을 타고 전해지는 걸 직접 몸으로 배우는 미니 과학 놀이예요.",
+      steps: ["종이컵 바닥에 작은 구멍을 뚫어 긴 실을 묶고 매듭을 고정해요.", "실이 팽팽해지도록 멀리 떨어져 한 명은 대고 말하고 한 명은 들어요.", "실을 손으로 살짝 잡으면 소리가 작아지는 것도 실험해 봐요."],
+      tip: "종이컵 겉면을 아이가 좋아하는 색으로 먼저 꾸미면 애착이 두 배!"
+    },
+    {
+      id: "b44", age: "4-5", title: "알록달록 물 섞기 실험", time: "20분", prep: "투명컵·물감(색소)", noPrep: false, cat: "sensory",
+      desc: "빨강+노랑=주황! 마법사처럼 새 색깔을 만들어 보는 시간이에요.",
+      steps: ["투명한 컵 3개에 빨강·노랑·파랑 물을 각각 준비해요.", "빈 컵에 숟가락으로 두 색을 조금씩 옮겨 담으며 변화를 예측해요.", "만든 색에 '공룡 주스', '바다 에이드' 같은 이름을 붙여 주세요."],
+      tip: "스포이트나 젖병 세척 주사기를 쓰면 손가락 힘 기르기에도 좋아요."
+    },
+    {
+      id: "b45", age: "4-5", title: "징검다리 용암 탈출", time: "15분", prep: "쿠션·종이 5장", noPrep: false, cat: "active",
+      desc: "거실 바닥이 뜨거운 용암으로 변했다는 상상만으로 대유잼!",
+      steps: ["바닥에 쿠션이나 색종이를 띄엄띄엄 놓아 안전 지대를 만들어요.", "'바닥 닿으면 용암!' 외치며 건너편 소파까지 이동해요.", "조금 커서 쉬우면 종이 1장을 뒤로 옮기며 앞으로 나아가게 해요."],
+      tip: "미끄러운 양말은 벗고 맨발로 해야 넘어지지 않아요."
+    },
+    {
+      id: "b46", age: "4-5", title: "우리 집 빙고 탐험대", time: "25분", prep: "종이·연필", noPrep: false, cat: "brain",
+      desc: "3×3 칸에 집안 물건을 그려 놓고 하나씩 찾아 동그라미 쳐요.",
+      steps: ["종이에 9칸을 그려 칫솔, 리모컨, 양말, 사과 같은 쉬운 물건을 적어요.", "한 명씩 집 안을 돌아다니며 찾아와 체크해요.", "가로·세로·대각선 한 줄 완성하면 '빙고!' 크게 외쳐요."],
+      tip: "글자를 아직 못 읽으면 간단한 그림으로 그려 두면 돼요."
+    },
+    {
+      id: "b47", age: "4-5", title: "가위질 뾰족 머리 미용실", time: "25분", prep: "휴지심·가위·풀", noPrep: false, cat: "craft",
+      desc: "안전 가위 연습과 창의력 놀이를 한 번에 잡는 인기 미술이에요.",
+      steps: ["휴지심 위쪽을 세로로 잘라 뾰족한 머리카락처럼 만들어요.", "앞면에 눈·코·입을 그리고 머리를 삐쭉삐쭉 말아 꾸며요.", "아이가 직접 미용사가 되어 '오늘은 어떤 스타일로 해드릴까요?' 잘라 봐요."],
+      tip: "끝이 둥근 유아용 안전 가위를 쓰고 종이 조각은 상자에 모아 버려요."
+    },
+    {
+      id: "b48", age: "4-5", title: "반대말 짝꿍 스피드 게임", time: "10분", prep: "없음", noPrep: true, cat: "brain",
+      desc: "크다↔작다, 빠르다↔느리다! 리듬 타며 하는 말하기 퀴즈예요.",
+      steps: ["박수 두 번 치고 '크다!' 하면 아이가 '작다!' 바로 외쳐요.", "쉽다→어렵다, 뜨겁다→차갑다처럼 몸짓까지 섞으면 더 재밌어요.", "틀려도 웃으며 이어가는 30초 랠리를 즐겨 보세요."],
+      tip: "아이가 먼저 문제를 내면 말하기 자신감이 훨씬 올라가요."
+    },
+
+    // 6-7세 추가 6개
+    {
+      id: "b49", age: "6-7", title: "기억력 쟁반 퀴즈", time: "15분", prep: "쟁반·작은 물건 6개", noPrep: false, cat: "brain",
+      desc: "눈을 감은 사이 사라진 물건 하나를 맞춰내는 집중력 게임이에요.",
+      steps: ["쟁반에 숟가락, 지우개, 리모컨 등 6~8개 물건을 올려 15초 보여줘요.", "아이가 눈을 감은 사이 수건으로 덮고 하나만 몰래 빼요.", "눈을 뜨고 '뭐가 없어졌지?' 추리해 맞춰 보세요."],
+      tip: "잘 맞추면 물건 개수를 늘리거나, 두 개 위치를 살짝 바꿔 봐요."
+    },
+    {
+      id: "b50", age: "6-7", title: "풍선 로켓 발사 실험", time: "25분", prep: "풍선·빨대·실·테이프", noPrep: false, cat: "sensory",
+      desc: "공기가 빠져나가는 힘으로 쓩! 날아가는 진짜 로켓을 만들어요.",
+      steps: ["의자 두 개 사이에 긴 실을 묶고 빨대를 미리 끼워 둬요.", "풍선을 불어 입구를 손으로 잡은 채 빨대 아래에 테이프로 붙여요.", "'3, 2, 1, 발사!' 손을 놓으면 풍선이 반대편까지 쓩 날아가요."],
+      tip: "길이가 다른 풍선이나 빨대 2개로 누가 더 빠른지 경주해 보세요."
+    },
+    {
+      id: "b51", age: "6-7", title: "모양 조각 탱그램 챌린지", time: "30분", prep: "색종이·가위", noPrep: false, cat: "craft",
+      desc: "정사각형 색종이 한 장으로 7개 퍼즐 조각을 만들어 도형을 맞춰요.",
+      steps: ["색종이(또는 두꺼운 도화지)를 잘라 탱그램 7조각을 만들어요.", "집, 고양이, 배, 로켓 같은 모양을 스스로 조합해 봐요.", "한 명이 만든 모양을 스마트폰으로 찍어 퀴즈로 남겨 보세요."],
+      tip: "두꺼운 과자 상자 안쪽을 쓰면 오래 쓰는 튼튼한 교구가 돼요."
+    },
+    {
+      id: "b52", age: "6-7", title: "이어 그리기 릴레이 동화", time: "25분", prep: "종이·색연필", noPrep: false, cat: "craft",
+      desc: "서로 한 장씩 번갈아 그리며 예측불가 웃긴 이야기를 만들어요.",
+      steps: ["종이를 4장 준비하고 첫 장을 부모님이 시작해요.", "다음 장은 아이가 이어서 사건을 키우고, 번갈아 완성해요.", "완성된 4장을 늘어놓고 목소리 연기하며 읽어 보세요."],
+      tip: "등장인물 이름을 아이가 정한 별명으로 하면 훨씬 몰입해요."
+    },
+    {
+      id: "b53", age: "6-7", title: "신문지 섬 버티기", time: "15분", prep: "신문지 1장(큰 종이)", noPrep: false, cat: "active",
+      desc: "종이가 점점 반으로 작아져도 두 발로 끝까지 버티는 협동 놀이예요.",
+      steps: ["바닥에 큰 종이를 펼치고 '음악 멈추면 종이 위로 올라가기!' 해요.", "한 라운드 성공할 때마다 종이를 반으로 접어 좁혀요.", "가족이 서로 부둥켜안고 균형 잡다 보면 배꼽이 빠져요."],
+      tip: "미끄럼 방지를 위해 매트 위에서 하면 안전하고 층간소음도 적어요."
+    },
+    {
+      id: "b54", age: "6-7", title: "숫자 업다운(Up & Down)", time: "10분", prep: "없음", noPrep: true, cat: "brain",
+      desc: "1부터 50 사이 비밀 숫자를 '크다/작다' 힌트만으로 찾아내요.",
+      steps: ["한 사람이 1~50 사이 숫자 하나를 속으로 정해요.", "상대방이 부른 숫자보다 크면 '업!', 작으면 '다운!' 외쳐 줘요.", "7번 안에 맞추면 천재 탐정 인증!"],
+      tip: "익숙해지면 범위를 1~100으로 넓혀 반씩 줄이는 전략을 알려 주세요."
+    },
+
+    // 8세+ 추가 6개
+    {
+      id: "b55", age: "8+", title: "스파게티·마시멜로 탑 쌓기", time: "30분", prep: "파스타면·마시멜로", noPrep: false, cat: "sensory",
+      desc: "전 세계 엔지니어 워크숍에서도 쓰는 진짜 구조 과학 챌린지예요.",
+      steps: ["각자 마른 스파게티 면 10개와 마시멜로(또는 젤리/클레이)를 받아요.", "10분 동안 쓰러지지 않는 가장 높은 탑을 지어 봐요.", "삼각형 구조가 왜 튼튼한지 직접 실험으로 비교해 보세요."],
+      tip: "다 끝나고 남은 마시멜로는 살짝 구워 간식으로 먹으면 완벽해요."
+    },
+    {
+      id: "b56", age: "8+", title: "라이어 게임(우리 집 버전)", time: "20분", prep: "종이쪽지·펜", noPrep: false, cat: "brain",
+      desc: "단 한 명, 제시어를 모르는 '라이어'를 찾아내는 심리 추리 게임이에요.",
+      steps: ["'피자', '수영장' 같은 제시어를 쪽지에 적고 한 장만 '라이어'로 적어요.", "한 명씩 돌아가며 제시어를 한 줄로 설명해요(라이어는 눈치껏!).", "설명이 끝나면 투표로 라이어를 지목하고 정체를 공개해요."],
+      tip: "3명 이상일 때 가장 쫄깃해서 가족 주말 밤 게임으로 최고예요."
+    },
+    {
+      id: "b57", age: "8+", title: "비밀 암호 해독 미션", time: "25분", prep: "종이·연필", noPrep: false, cat: "brain",
+      desc: "직접 규칙을 만든 암호문으로 서로 비밀 편지를 주고받아요.",
+      steps: ["'ㄱ=1, ㄴ=2' 또는 한 글자씩 밀어 쓰기 같은 암호 규칙을 같이 정해요.", "각자 짧은 문장('냉장고 안 푸딩!')을 암호로 적어 교환해요.", "먼저 해독해 낸 사람에게 작은 점수를 줘요."],
+      tip: "레몬즙(투명 잉크)으로 쓴 뒤 드라이기로 말리는 버전도 멋져요."
+    },
+    {
+      id: "b58", age: "8+", title: "눈 감고 그림 그리기 챌린지", time: "15분", prep: "종이·펜", noPrep: false, cat: "craft",
+      desc: "결과물이 나올 때마다 가족 전체가 뒤집어지는 개그 드로잉이에요.",
+      steps: ["'안경 쓴 고양이', '치킨 먹는 공룡' 같은 웃긴 주제를 정해요.", "눈을 꼭 감고 30초 안에 손을 떼지 않고 그려 봐요.", "동시에 눈을 떠서 서로의 명작(?)을 공개하고 제일 웃긴 작품을 뽑아요."],
+      tip: "왼손(안 쓰는 손)으로 그리기 라운드를 추가해도 대박이에요."
+    },
+    {
+      id: "b59", age: "8+", title: "1분 물건 세일즈 발표", time: "20분", prep: "집안 물건 아무거나", noPrep: false, cat: "brain",
+      desc: "집에 있는 아무 물건이나 홈쇼핑 쇼호스트처럼 파는 스피치 놀이예요.",
+      steps: ["각자 눈 감고 리모컨, 양말, 주걱 같은 물건 하나를 집어요.", "1분 동안 이 물건이 왜 세상에서 최고인지 말도 안 되게 홍보해요.", "가장 설득력 있거나 웃긴 발표자가 '매진!' 도장을 받아요."],
+      tip: "초등 저학년 발표력·자신감 키우는 데 의외로 정말 효과가 좋아요."
+    },
+    {
+      id: "b60", age: "8+", title: "미니 플랭크·스트레칭 대결", time: "15분", prep: "없음", noPrep: true, cat: "active",
+      desc: "체력도 기르고 승부욕도 기분 좋게 태우는 가족 홈트 대결이에요.",
+      steps: ["플랭크, 한 발 서기, 벽 스쿼트 중 종목을 하나 골라요.", "타이머를 켜고 각자 최고 버티기 기록을 재요.", "어른은 눈 감기 핸디캡을 걸어 주면 아이가 이기는 짜릿함이 배가 돼요."],
+      tip: "바닥에 요가 매트나 두꺼운 놀이 매트를 깔고 가볍게 몸을 푼 뒤 해요."
+    }
+  ];
+
+  // State keys in localStorage (one key per item!)
+  // - ui_age: selected age id
+  // - custom_items: JSON array of user-added activities
+  // - done:{id}: "1"
+  // - fav:{id}: "1"
+
+  var selectedAge = localStorage.getItem("ui_age") || "2-3";
+  if (!AGES.some(function(a) { return a.id === selectedAge; })) selectedAge = "2-3";
+  var selectedFilter = sessionStorage.getItem("f_cat") || "all";
+  var favOnly = sessionStorage.getItem("f_fav") === "1";
+  var searchQuery = "";
+  var openId = null;
+  var pickedId = null;
+
+  var ageBar = document.getElementById("ageBar");
+  var filterBar = document.getElementById("filterBar");
+  var grid = document.getElementById("grid");
+  var statsPill = document.getElementById("statsPill");
+  var randBtn = document.getElementById("randBtn");
+  var favToggle = document.getElementById("favToggle");
+  var searchInput = document.getElementById("searchInput");
+  var searchClear = document.getElementById("searchClear");
+  var toastEl = document.getElementById("toast");
+
+  var modalBackdrop = document.getElementById("modalBackdrop");
+  var openAddBtn = document.getElementById("openAddBtn");
+  var cancelAddBtn = document.getElementById("cancelAddBtn");
+  var addForm = document.getElementById("addForm");
+
+  function getCustom() {
+    try {
+      var raw = localStorage.getItem("custom_items");
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCustom(arr) {
+    localStorage.setItem("custom_items", JSON.stringify(arr));
+  }
+
+  function allItems() {
+    return getCustom().concat(BUILTIN);
+  }
+
+  function isDone(id) { return localStorage.getItem("done:" + id) === "1"; }
+  function isFav(id) { return localStorage.getItem("fav:" + id) === "1"; }
+
+  function toggleDone(id) {
+    if (isDone(id)) localStorage.removeItem("done:" + id);
+    else localStorage.setItem("done:" + id, "1");
+    renderStats();
+    renderGrid();
+  }
+
+  function toggleFav(id) {
+    if (isFav(id)) localStorage.removeItem("fav:" + id);
+    else localStorage.setItem("fav:" + id, "1");
+    renderGrid();
+  }
+
+  function deleteCustom(id) {
+    var next = getCustom().filter(function(item) { return item.id !== id; });
+    saveCustom(next);
+    localStorage.removeItem("done:" + id);
+    localStorage.removeItem("fav:" + id);
+    showToast("추가한 놀이를 지웠어요");
+    renderStats();
+    renderGrid();
+  }
+
+  function currentAgeObj() {
+    return AGES.find(function(a) { return a.id === selectedAge; }) || AGES[0];
+  }
+
+  function applyAccent() {
+    var age = currentAgeObj();
+    document.documentElement.style.setProperty("--accent", age.color);
+  }
+
+  function renderStats() {
+    var list = allItems();
+    var count = 0;
+    list.forEach(function(item) { if (isDone(item.id)) count++; });
+    statsPill.innerHTML = "해본 놀이 <span>" + count + "</span>개";
+  }
+
+  function renderAgeBar() {
+    ageBar.innerHTML = "";
+    AGES.forEach(function(a) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "age-btn" + (a.id === selectedAge ? " active" : "");
+      if (a.id === selectedAge) {
+        btn.style.background = a.color;
+      }
+      var dot = document.createElement("span");
+      dot.className = "age-dot";
+      dot.style.color = (a.id === selectedAge) ? "#fff" : a.color;
+      btn.appendChild(dot);
+      btn.appendChild(document.createTextNode(a.label));
+      btn.addEventListener("click", function() {
+        selectedAge = a.id;
+        localStorage.setItem("ui_age", a.id);
+        openId = null;
+        pickedId = null;
+        applyAccent();
+        renderAgeBar();
+        renderGrid();
+      });
+      ageBar.appendChild(btn);
+    });
+  }
+
+  function renderFilterBar() {
+    filterBar.innerHTML = "";
+    FILTERS.forEach(function(f) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-chip" + (f.id === selectedFilter ? " active" : "");
+      btn.textContent = f.label;
+      btn.addEventListener("click", function() {
+        selectedFilter = f.id;
+        sessionStorage.setItem("f_cat", f.id);
+        pickedId = null;
+        renderFilterBar();
+        renderGrid();
+      });
+      filterBar.appendChild(btn);
+    });
+  }
+
+  function filteredList() {
+    var q = searchQuery.trim().toLowerCase();
+    return allItems().filter(function(item) {
+      if (!q && item.age !== selectedAge) return false;
+      if (favOnly && !isFav(item.id)) return false;
+      if (selectedFilter === "noprep" && !item.noPrep) return false;
+      if (["quiet", "active", "craft", "sensory", "brain"].indexOf(selectedFilter) !== -1 && item.cat !== selectedFilter) return false;
+      if (q) {
+        var hay = (item.title + " " + item.desc + " " + item.prep + " " + (item.tip || "")).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function() {
+      toastEl.classList.remove("show");
+    }, 2000);
+  }
+
+
+  // Native iOS Capacitor helpers (safely fallback on plain web browsers)
+  function hapticTap(kind) {
+    try {
+      var cap = window.Capacitor;
+      if (cap && cap.Plugins && cap.Plugins.Haptics) {
+        cap.Plugins.Haptics.impact({ style: kind === "medium" ? "MEDIUM" : "LIGHT" });
+      }
+    } catch (e) {}
+  }
+
+  function sharePlay(item) {
+    hapticTap("light");
+    var lines = [
+      "[" + item.age + " 실내 놀이] " + item.title,
+      "⏱ " + item.time + " · 준비물: " + (item.prep || "없음"),
+      "",
+      item.desc || ""
+    ];
+    if (item.steps && item.steps.length) {
+      lines.push("");
+      item.steps.forEach(function(s, i) { lines.push((i + 1) + ". " + s); });
+    }
+    if (item.tip) {
+      lines.push("");
+      lines.push("💡 팁: " + item.tip);
+    }
+    var text = lines.join("\n");
+    try {
+      var cap = window.Capacitor;
+      if (cap && cap.Plugins && cap.Plugins.Share) {
+        cap.Plugins.Share.share({ title: item.title, text: text, dialogTitle: "놀이 공유하기" });
+        return;
+      }
+    } catch (e) {}
+    if (navigator.share) {
+      navigator.share({ title: item.title, text: text }).catch(function() {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        showToast("놀이 내용을 복사했어요!");
+      }).catch(function() {
+        showToast("공유 기능을 열 수 없어요.");
+      });
+    } else {
+      showToast("이 기기에서는 공유가 지원되지 않아요.");
+    }
+  }
+
+  function renderGrid() {
+    favToggle.classList.toggle("active", favOnly);
+    favToggle.setAttribute("aria-pressed", favOnly ? "true" : "false");
+
+    var list = filteredList();
+    grid.innerHTML = "";
+
+    if (!list.length) {
+      var emp = document.createElement("div");
+      emp.className = "empty";
+      emp.textContent = favOnly
+        ? "이 나이대에 찜한 놀이가 아직 없어요. 별표(★)를 눌러 담아 보세요!"
+        : "조건에 맞는 놀이가 없어요. 다른 필터를 눌러 보거나 직접 추가해 보세요!";
+      grid.appendChild(emp);
+      return;
+    }
+
+    list.forEach(function(item) {
+      var done = isDone(item.id);
+      var fav = isFav(item.id);
+      var open = openId === item.id;
+      var card = document.createElement("article");
+      card.className = "card" + (done ? " done" : "") + (open ? " open" : "") + (pickedId === item.id ? " picked" : "");
+      card.dataset.id = item.id;
+
+      var top = document.createElement("div");
+      top.className = "card-top";
+
+      var titleWrap = document.createElement("div");
+      titleWrap.className = "card-title-wrap";
+
+      var h = document.createElement("h3");
+      h.className = "card-title";
+      h.textContent = item.title;
+      titleWrap.appendChild(h);
+
+      var meta = document.createElement("div");
+      meta.className = "meta-line";
+      var t1 = document.createElement("span");
+      t1.className = "tag";
+      t1.textContent = item.time || "15분";
+      var t2 = document.createElement("span");
+      t2.className = "tag";
+      t2.textContent = item.noPrep ? "준비물 없음" : item.prep;
+      var t3 = document.createElement("span");
+      t3.className = "tag";
+      t3.textContent = CAT_LABEL[item.cat] || "놀이";
+      meta.appendChild(t1);
+      meta.appendChild(t2);
+      meta.appendChild(t3);
+      titleWrap.appendChild(meta);
+
+      var btns = document.createElement("div");
+      btns.className = "card-btns";
+
+      var favBtn = document.createElement("button");
+      favBtn.type = "button";
+      favBtn.className = "icon-btn" + (fav ? " fav-on" : "");
+      favBtn.setAttribute("aria-label", fav ? "찜 해제" : "찜하기");
+      favBtn.textContent = fav ? "★" : "☆";
+      favBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        hapticTap("light");
+        toggleFav(item.id);
+      });
+
+      var doneBtn = document.createElement("button");
+      doneBtn.type = "button";
+      doneBtn.className = "icon-btn" + (done ? " done-on" : "");
+      doneBtn.setAttribute("aria-label", done ? "완료 해제" : "해봤어요 체크");
+      doneBtn.textContent = done ? "✓" : "○";
+      doneBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        hapticTap("medium");
+        toggleDone(item.id);
+      });
+
+      btns.appendChild(favBtn);
+      btns.appendChild(doneBtn);
+
+      top.appendChild(titleWrap);
+      top.appendChild(btns);
+      card.appendChild(top);
+
+      var desc = document.createElement("p");
+      desc.className = "card-desc";
+      desc.textContent = item.desc;
+      card.appendChild(desc);
+
+      var detail = document.createElement("div");
+      detail.className = "card-detail";
+
+      if (item.steps && item.steps.length) {
+        var stepBlock = document.createElement("div");
+        stepBlock.className = "detail-block";
+        var sLabel = document.createElement("strong");
+        sLabel.textContent = "이렇게 놀아요";
+        stepBlock.appendChild(sLabel);
+        var ol = document.createElement("ol");
+        ol.className = "steps";
+        item.steps.forEach(function(st) {
+          var li = document.createElement("li");
+          li.textContent = st;
+          ol.appendChild(li);
+        });
+        stepBlock.appendChild(ol);
+        detail.appendChild(stepBlock);
+      }
+
+      if (item.tip) {
+        var tip = document.createElement("div");
+        tip.className = "tip-box";
+        tip.textContent = "꿀팁 · " + item.tip;
+        detail.appendChild(tip);
+      }
+
+      if (item.custom) {
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-link";
+        delBtn.textContent = "이 놀이 삭제하기";
+        delBtn.addEventListener("click", function(e) {
+          e.stopPropagation();
+          deleteCustom(item.id);
+        });
+        detail.appendChild(delBtn);
+      }
+
+      var shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.className = "share-btn";
+      shareBtn.textContent = "📤 카톡·문자로 공유";
+      shareBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        sharePlay(item);
+      });
+      detail.appendChild(shareBtn);
+
+      card.appendChild(detail);
+
+      card.addEventListener("click", function() {
+        openId = (openId === item.id) ? null : item.id;
+        renderGrid();
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  searchInput.addEventListener("input", function() {
+    searchQuery = searchInput.value;
+    searchClear.classList.toggle("show", !!searchQuery);
+    pickedId = null;
+    renderGrid();
+  });
+
+  searchClear.addEventListener("click", function() {
+    searchQuery = "";
+    searchInput.value = "";
+    searchClear.classList.remove("show");
+    searchInput.focus();
+    renderGrid();
+  });
+
+  favToggle.addEventListener("click", function() {
+    favOnly = !favOnly;
+    sessionStorage.setItem("f_fav", favOnly ? "1" : "0");
+    pickedId = null;
+    renderGrid();
+  });
+
+  randBtn.addEventListener("click", function() {
+    var list = filteredList();
+    if (!list.length) {
+      showToast("뽑을 놀이가 없어요!");
+      return;
+    }
+    // Prefer undone activities if available
+    var undone = list.filter(function(i) { return !isDone(i.id); });
+    var pool = undone.length ? undone : list;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && pick.id === pickedId) {
+      pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+    }
+    pickedId = pick.id;
+    openId = pick.id;
+    renderGrid();
+    var el = grid.querySelector('[data-id="' + pick.id + '"]');
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    hapticTap("medium");
+    showToast("오늘의 추천: " + pick.title);
+  });
+
+  // Modal events
+  openAddBtn.addEventListener("click", function() {
+    document.getElementById("fAge").value = selectedAge;
+    modalBackdrop.classList.add("show");
+  });
+
+  cancelAddBtn.addEventListener("click", function() {
+    modalBackdrop.classList.remove("show");
+  });
+
+  modalBackdrop.addEventListener("click", function(e) {
+    if (e.target === modalBackdrop) modalBackdrop.classList.remove("show");
+  });
+
+  addForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+    var title = document.getElementById("fTitle").value.trim();
+    if (!title) return;
+    var age = document.getElementById("fAge").value;
+    var time = document.getElementById("fTime").value.trim() || "15분";
+    var cat = document.getElementById("fCat").value;
+    var prep = document.getElementById("fPrep").value.trim() || "없음";
+    var desc = document.getElementById("fDesc").value.trim() || "우리 집만의 특별한 놀이!";
+    var noPrep = (prep === "없음" || prep === "맨손" || prep === "");
+
+    var newItem = {
+      id: "c" + Date.now(),
+      age: age,
+      title: title,
+      time: time,
+      prep: prep,
+      noPrep: noPrep,
+      cat: cat,
+      desc: desc,
+      steps: [],
+      tip: "",
+      custom: true
+    };
+
+    var list = getCustom();
+    list.unshift(newItem);
+    saveCustom(list);
+
+    selectedAge = age;
+    localStorage.setItem("ui_age", age);
+    selectedFilter = "all";
+    sessionStorage.setItem("f_cat", "all");
+    favOnly = false;
+    sessionStorage.setItem("f_fav", "0");
+    pickedId = newItem.id;
+    openId = newItem.id;
+
+    addForm.reset();
+    modalBackdrop.classList.remove("show");
+    applyAccent();
+    renderAgeBar();
+    renderFilterBar();
+    renderStats();
+    renderGrid();
+    showToast("새 놀이를 추가했어요!");
+  });
+
+  // Init
+  applyAccent();
+  renderAgeBar();
+  renderFilterBar();
+  renderStats();
+  renderGrid();
+})();
+</script>
+</body>
+</html>
