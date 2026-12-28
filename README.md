@@ -42,8 +42,25 @@ GitHub Actions의 macOS 러너에서 아래 과정을 실행해 Xcode 시뮬레�
 gh workflow run ios-build-check.yml -R 507story/kids-play-ios
 ```
 
-> 이 워크플로는 빌드 가능 여부만 검증합니다. 실제 앱스토어 업로드는 Mac + Xcode + Apple Developer 계정($99/년)에서
-> `npm run ios:setup && npm run ios:open` 후 Archive 하면 됩니다.
+> 이 워크플로는 빌드 가능 여부만 검증합니다.
+
+## App Store 자동 업로드 (GitHub Actions, Mac 없이 가능)
+
+클라우드 macOS 러너에서 Capacitor iOS 프로젝트 생성 → Release 아카이브 → 자동 서명(인증서·프로파일 자동 생성) →
+App Store Connect 업로드(TestFlight)까지 한 번에 처리하는 워크플로입니다. 내용은 `ci/ios-appstore-upload.yml` 과
+`ci/ExportOptions.plist` 에 보관되어 있습니다.
+
+1. GitHub 저장소 **Settings → Secrets and variables → Actions** 에 Secret 3개 등록:
+   - `ASC_KEY_ID` — App Store Connect API Key ID (10자리)
+   - `ASC_ISSUER_ID` — Issuer ID (UUID)
+   - `ASC_KEY_P8` — `AuthKey_XXXXXXXXXX.p8` 파일의 전체 내용 (`-----BEGIN PRIVATE KEY-----` 부터 끝까지)
+2. GitHub 웹에서 **Add file → Create new file** 로 경로 `.github/workflows/ios-appstore-upload.yml` 을 만들고
+   `ci/ios-appstore-upload.yml` 내용을 그대로 붙여넣어 커밋 (저장소 연결 권한에 `workflows` 권한이 없으면 직접 올릴 수 없습니다).
+3. **Actions** 탭 → **iOS App Store Upload (Build + Sign + TestFlight)** → **Run workflow**
+4. App Store Connect → TestFlight 에서 빌드 처리가 끝나면 테스터 배포 또는 심사 제출
+
+매번 실행할 때마다 빌드 번호(`CURRENT_PROJECT_VERSION`)는 실행 번호(`GITHUB_RUN_NUMBER`)로 자동 증가하고,
+`Info.plist` 에 `ITSAppUsesNonExemptEncryption = false` 가 자동으로 들어가 암호화 수출 규정 팝업을 건너뜁니다.
 
 ## 브랜치
 
