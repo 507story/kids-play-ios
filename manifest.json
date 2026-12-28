@@ -3,8 +3,8 @@
   "short_name": "아이랑 뭐하고 놀까",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F6EFE4",
-  "theme_color": "#F6EFE4",
+  "background_color": "#FFF9F2",
+  "theme_color": "#FFF9F2",
   "orientation": "portrait",
   "icons": [
     {
