@@ -10,9 +10,11 @@
   h2 { font-size: 16px; margin-top: 24px; }
   .box { background: #FFFDF8; border: 1px solid rgba(44,36,27,0.1); border-radius: 14px; padding: 22px; }
   .meta { color: #6D6052; font-size: 13px; margin-bottom: 18px; }
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #FFFDF8; border: 1px solid rgba(44,36,27,0.12); color: #2C241B; text-decoration: none; font-size: 14px; font-weight: 600; }
 </style>
 </head>
 <body>
+<a class="back-btn" href="index.html" onclick="if(history.length>1){history.back();return false;}">← 앱으로 돌아가기</a>
 <div class="box">
   <h1>개인정보처리방침</h1>
   <p class="meta">앱 이름: 집에서 아이랑 뭐하고 놀까 · 시행일: 2026년 12월 28일</p>
@@ -27,7 +29,7 @@
   <p>본 앱은 제3자에게 개인정보를 제공하지 않으며, 추적 SDK 또는 맞춤형 광고를 포함하지 않습니다.</p>
 
   <h2>4. 문의</h2>
-  <p>개인정보 관련 문의는 아래 이메일로 연락해 주세요.<br>이메일: (출시 전 본인 이메일 주소 입력)</p>
+  <p>개인정보 관련 문의는 아래 이메일로 연락해 주세요.<br>이메일: <a href="mailto:lilongok@naver.com">lilongok@naver.com</a></p>
 </div>
 </body>
 </html>
