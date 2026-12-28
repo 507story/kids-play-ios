@@ -1,0 +1,39 @@
+name: iOS Build Check (No Paid Cert Required)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-check:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add iOS platform & generate icons
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx @capacitor/assets generate --ios || true
+          npx cap sync ios
+
+      - name: Verify Xcode Simulator build (unsigned, free)
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build

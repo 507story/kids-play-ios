@@ -22,8 +22,11 @@
 
 ## 무료 iOS 빌드 체크 (유료 개발자 인증서 없이)
 
-`.github/workflows/ios-build-check.yml` 은 GitHub Actions의 macOS 러너에서
-아래 과정을 실행해 Xcode 시뮬레이터용 빌드가 깨지지 않는지 확인합니다.
+GitHub Actions의 macOS 러너에서 아래 과정을 실행해 Xcode 시뮬레이터용 빌드가 깨지지 않는지 확인하는
+워크플로입니다. 내용은 `ci/ios-build-check.yml` 에 보관되어 있습니다.
+
+> 워크플로를 실행하려면 GitHub 웹에서 **Add file → Create new file** 로 경로 `.github/workflows/ios-build-check.yml` 을 만들고
+> `ci/ios-build-check.yml` 내용을 그대로 붙여넣어 커밋하세요. (저장소 연결 권한에 `workflows` 권한이 없으면 파일을 직접 올릴 수 없습니다.)
 
 1. `npm install`
 2. `npx cap add ios` (없을 때만) → `npx @capacitor/assets generate --ios` → `npx cap sync ios`
