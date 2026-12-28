@@ -1,0 +1,19 @@
+{
+  "appId": "com.yong507.kidsplay",
+  "appName": "아이랑 뭐하고 놀까",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "backgroundColor": "#F6EFE4",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#F6EFE4"
+    }
+  }
+}

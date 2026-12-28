@@ -1,0 +1,23 @@
+{
+  "name": "kids-play-ios",
+  "version": "1.0.0",
+  "description": "집에서 아이랑 뭐하고 놀까 - 나이별 실내 놀이 60선 iOS 앱 (Capacitor)",
+  "private": true,
+  "scripts": {
+    "ios:setup": "npx cap add ios && npx @capacitor/assets generate --ios",
+    "ios:sync": "npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/share": "^6.0.0",
+    "@capacitor/splash-screen": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  }
+}
