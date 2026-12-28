@@ -1,0 +1,274 @@
+name: iOS App Store Upload (Build + Sign + TestFlight)
+
+# 이 파일은 저장소의 ci/ 폴더에 보관됩니다.
+# GitHub Actions에서 실행하려면 GitHub 웹에서
+#   .github/workflows/ios-appstore-upload.yml
+# 경로로 새 파일을 만들고 이 파일 내용을 그대로 붙여넣어 커밋하세요.
+#
+# 필요한 GitHub Repository Secrets (Settings > Secrets and variables > Actions):
+#   ASC_KEY_ID     - App Store Connect API Key ID (10자리)
+#   ASC_ISSUER_ID  - App Store Connect Issuer ID (UUID)
+#   ASC_KEY_P8     - AuthKey_XXXXXXXXXX.p8 파일의 전체 내용 (-----BEGIN PRIVATE KEY----- 부터 끝까지)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-appstore-upload
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  APPLE_TEAM_ID: "5SG2722M37"
+  BUNDLE_ID: "com.yong507.kidsplay"
+
+jobs:
+  upload:
+    name: Build, sign and upload to App Store Connect
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Show Xcode and tool versions
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcode-select -p
+          node -v
+          npm -v
+          pod --version || true
+          swift --version || true
+
+      - name: Write App Store Connect API key (.p8)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          KEY_ID="$(printf '%s' "${ASC_KEY_ID:-}" | tr -d '[:space:]')"
+          ISSUER_ID="$(printf '%s' "${ASC_ISSUER_ID:-}" | tr -d '[:space:]')"
+          if [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ] || [ -z "${ASC_KEY_P8:-}" ]; then
+            echo "::error::Missing repository secrets. Add ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${KEY_ID}.p8"
+          KEY_PATH="$KEY_PATH" python3 - <<'PY'
+          import os
+          import sys
+
+          raw = os.environ.get("ASC_KEY_P8", "")
+          # Accept both real multiline secrets and one-line secrets with literal "\n".
+          key = raw.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\r\n", "\n").strip() + "\n"
+          if not key.startswith("-----BEGIN PRIVATE KEY-----") or "-----END PRIVATE KEY-----" not in key:
+              print("::error::ASC_KEY_P8 does not look like an App Store Connect .p8 private key (BEGIN/END PRIVATE KEY lines missing).", file=sys.stderr)
+              sys.exit(1)
+          path = os.environ["KEY_PATH"]
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(key)
+          os.chmod(path, 0o600)
+          print("Saved App Store Connect API key to:", path)
+          PY
+          {
+            echo "KEY_PATH=$KEY_PATH"
+            echo "ASC_KEY_ID=$KEY_ID"
+            echo "ASC_ISSUER_ID=$ISSUER_ID"
+          } >> "$GITHUB_ENV"
+
+      - name: Install npm dependencies
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Add iOS platform and sync web assets
+        run: |
+          set -euo pipefail
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+          npx @capacitor/assets generate --ios || echo "::warning::Icon/splash generation failed; continuing with the project's existing icons."
+          npx cap sync ios
+
+      - name: Configure Xcode project (team, bundle ID, build number, Info.plist)
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          PBX="ios/App/App.xcodeproj/project.pbxproj"
+          INFO_PLIST="ios/App/App/Info.plist"
+          test -f "$PBX"
+
+          PBX="$PBX" BUILD_NUMBER="$BUILD_NUMBER" TEAM_ID="$APPLE_TEAM_ID" BUNDLE_ID="$BUNDLE_ID" python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          path = os.environ["PBX"]
+          team = os.environ["TEAM_ID"]
+          bundle_id = os.environ["BUNDLE_ID"]
+          build_number = os.environ["BUILD_NUMBER"]
+
+          with open(path, encoding="utf-8") as f:
+              text = f.read()
+
+          settings = {
+              "DEVELOPMENT_TEAM": team,
+              "CODE_SIGN_STYLE": "Automatic",
+              "PRODUCT_BUNDLE_IDENTIFIER": bundle_id,
+              "CURRENT_PROJECT_VERSION": build_number,
+          }
+
+          out = []
+          cursor = 0
+          blocks = 0
+          touched = 0
+          for m in re.finditer(r"buildSettings\s*=\s*\{", text):
+              start = m.end()
+              depth = 1
+              i = start
+              while i < len(text) and depth > 0:
+                  if text[i] == "{":
+                      depth += 1
+                  elif text[i] == "}":
+                      depth -= 1
+                  i += 1
+              end = i - 1  # index of the closing brace
+              block = text[start:end]
+              blocks += 1
+
+              is_app_block = (
+                  "PRODUCT_BUNDLE_IDENTIFIER" in block
+                  or "CODE_SIGN_STYLE" in block
+                  or "DEVELOPMENT_TEAM" in block
+                  or "MARKETING_VERSION" in block
+              )
+              if is_app_block:
+                  touched += 1
+                  for key, value in settings.items():
+                      pattern = re.compile(r"([ \t]*" + re.escape(key) + r"\s*=\s*)[^;]*;")
+                      if pattern.search(block):
+                          block = pattern.sub(lambda mm: mm.group(1) + value + ";", block)
+                      else:
+                          base = block.rstrip()
+                          lines = base.split("\n")
+                          indent = "\t\t\t\t"
+                          for line in reversed(lines):
+                              if line.strip():
+                                  lead = re.match(r"[ \t]*", line).group(0)
+                                  if line.lstrip().startswith("};") or line.strip() == "}":
+                                      continue
+                                  indent = lead
+                                  break
+                          block = base + "\n" + indent + key + " = " + value + ";\n\t\t\t"
+
+              out.append(text[cursor:start])
+              out.append(block)
+              cursor = end
+
+          out.append(text[cursor:])
+          new_text = "".join(out)
+
+          if "DEVELOPMENT_TEAM = " + team + ";" not in new_text:
+              print("::error::Could not find or set DEVELOPMENT_TEAM in project.pbxproj.", file=sys.stderr)
+              sys.exit(1)
+          if "PRODUCT_BUNDLE_IDENTIFIER = " + bundle_id + ";" not in new_text:
+              print("::error::Could not find or set PRODUCT_BUNDLE_IDENTIFIER in project.pbxproj.", file=sys.stderr)
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(new_text)
+
+          print(f"project.pbxproj: {blocks} build settings blocks, {touched} app blocks updated")
+          print(f"  DEVELOPMENT_TEAM = {team}")
+          print("  CODE_SIGN_STYLE = Automatic")
+          print(f"  PRODUCT_BUNDLE_IDENTIFIER = {bundle_id}")
+          print(f"  CURRENT_PROJECT_VERSION = {build_number}")
+          PY
+
+          # Skip the App Store Connect encryption-export compliance popup on every upload.
+          if /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$INFO_PLIST" >/dev/null 2>&1; then
+            /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$INFO_PLIST"
+          else
+            /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$INFO_PLIST"
+          fi
+          echo "Info.plist ITSAppUsesNonExemptEncryption:"
+          /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$INFO_PLIST"
+          echo "Info.plist bundle version keys:"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$INFO_PLIST" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$INFO_PLIST" || true
+
+      - name: Prepare ExportOptions.plist
+        run: |
+          set -euo pipefail
+          cp ci/ExportOptions.plist "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Archive iOS app (Release, automatic signing)
+        run: |
+          set -euo pipefail
+          if [ -d ios/App/App.xcworkspace ]; then
+            TARGET=(-workspace ios/App/App.xcworkspace)
+          else
+            TARGET=(-project ios/App/App.xcodeproj)
+          fi
+          xcodebuild "${TARGET[@]}" -list
+          xcodebuild "${TARGET[@]}" \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive
+
+      - name: Export and upload to App Store Connect (TestFlight)
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/export"
+          mkdir -p "$RUNNER_TEMP/export"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "### iOS App Store Upload"
+            echo ""
+            echo "- Run number (build number): \`${GITHUB_RUN_NUMBER}\`"
+            echo "- Team ID: \`${APPLE_TEAM_ID}\`"
+            echo "- Bundle ID: \`${BUNDLE_ID}\`"
+            echo "- Result: \`${{ job.status }}\`"
+            echo ""
+            echo "업로드가 성공했다면 App Store Connect > TestFlight 에서 빌드 처리(Processing)가 끝난 뒤 테스터에게 배포하거나 심사에 제출할 수 있습니다."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up API key and temporary files
+        if: always()
+        run: |
+          if [ -n "${KEY_PATH:-}" ]; then
+            rm -f "$KEY_PATH"
+          fi
+          rm -rf "$RUNNER_TEMP/export" "$RUNNER_TEMP/App.xcarchive" "$RUNNER_TEMP/ExportOptions.plist" || true
+          echo "Cleaned up temporary signing and build files."
