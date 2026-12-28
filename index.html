@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="아이랑 뭐하고 놀까">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <title>집에서 아이랑 뭐하고 놀까</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -300,7 +301,8 @@
     min-height: 48px;
     border: none;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--accent), #F7B89E);
+    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #ffffff));
     color: #fff;
     font-family: "Jua", "Pretendard", sans-serif;
     font-size: 17px;
