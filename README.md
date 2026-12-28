@@ -1,6 +1,6 @@
 # 집에서 아이랑 뭐하고 놀까 (iOS / Web)
 
-0세~8세+ 나이별 실내 놀이 60선을 한눈에 찾아보는 육아 도우미 앱입니다.
+0세~8세+ 나이별 실내 놀이 300선을 한눈에 찾아보는 육아 도우미 앱입니다. 파스텔 일러스트, 놀이 상세·안전 정보, 상황별 랜덤 추천(준비물 없는 놀이·10분 놀이·조용한 놀이·신체 활동 놀이), 6대 카테고리(미술·신체 활동·창의력·과학·역할놀이·보드게임)를 담았습니다.
 로그인·광고·외부 전송 없이 모든 기록(찜, 완료 체크, 직접 추가한 놀이)은 기기 안에만 저장됩니다.
 
 ## 라이브 웹앱 (GitHub Pages, 무료)
@@ -13,7 +13,10 @@
 ## 구성
 
 - `www/` — 웹앱 원본 (Capacitor `webDir`)
-  - `index.html`, `manifest.json`, 아이콘 이미지들
+  - `index.html` — v2.0 화면·로직 (`data/activities.js` 로드)
+  - `data/activities.js` — 놀이 데이터 300개 (`window.KP_ACTIVITIES`, `b01`~`b60` 기존 + `b61`~`b300` 신규, 나이대별 60개·카테고리별 50개)
+  - `img/cat-*.jpg` — 파스텔 동화풍 카테고리 일러스트 6장 (art·body·creative·science·roleplay·board)
+  - `manifest.json`, 아이콘 이미지들
   - `privacy.html` — App Store Connect 제출용 공개 개인정보처리방침
 - `resources/` — iOS 앱 아이콘(1024×1024)과 스플래시(2732×2732) 원본
 - `capacitor.config.json` — 앱 ID `com.yong507.kidsplay`, 앱 이름 `아이랑 뭐하고 놀까`
