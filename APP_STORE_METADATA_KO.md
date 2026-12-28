@@ -39,7 +39,7 @@
 5. **`Distribute App → App Store Connect → Upload`**
 6. App Store Connect에서:
    - `PRIVACY_POLICY_KO.html`을 무료 웹(Netlify/GitHub Pages)에 올리고 URL 입력 (본인 이메일 주소 수정 후 업로드!)
-   - 아이폰 6.9"/6.5" 스크린샷 3~5장 업로드 후 **심사 제출**
+   - 아이폰 6.9"/6.5" 스크린샷 4장 업로드 후 **심사 제출** — `appstore-screenshots/appstore-ss-01-home.png` · `appstore-ss-02-random.png` · `appstore-ss-03-detail.png` · `appstore-ss-04-search.png` (모두 1290×2796 px RGB PNG)
 
 ## 3. 중요 체크 (심사 가이드라인 4.2 대비)
 단순 HTML 1장 웹뷰로 보이면 애플 심사에서 "기능 부족(Minimum Functionality)"으로 거절될 수 있습니다.
